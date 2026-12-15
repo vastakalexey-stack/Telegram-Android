@@ -3121,6 +3121,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     @Override
     public View createView(final Context context) {
+        // The chat list is designed to sit over the active Telegram wallpaper.
+        // Prevent ActionBarLayout from installing an opaque window background.
+        if (!onlySelect && initialDialogsType == DIALOGS_TYPE_DEFAULT) {
+            setHasOwnBackground(true);
+        }
         searching = false;
         searchWas = false;
         wasDrawn = false;
@@ -3955,6 +3960,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         });
 
         ContentView contentView = new ContentView(context);
+        if (!onlySelect && initialDialogsType == DIALOGS_TYPE_DEFAULT) {
+            Drawable wallpaper = Theme.getCachedWallpaper();
+            if (wallpaper != null) {
+                Drawable.ConstantState state = wallpaper.getConstantState();
+                contentView.setBackground(state != null ? state.newDrawable().mutate() : wallpaper);
+            }
+        }
         fragmentView = contentView;
 
         final PointF tmpPoint = new PointF();
